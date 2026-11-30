@@ -1,0 +1,10 @@
+# 依赖 / 编辑器 / 系统垃圾文件
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
+
+# 注意：tools/raw/ 下的原始数据快照需要提交，供 GitHub Actions 离线回退使用，
+# 因此这里刻意不忽略 tools/raw/。

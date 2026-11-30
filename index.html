@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>市场温度钟摆 · Market Temperature Pendulum</title>
+<meta name="description" content="受霍华德·马克斯《周期》钟摆理论与橡树资本市场温度表启发的多维度周度市场温度打分工具，覆盖 30 年历史区间。">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" width="32" height="32"><line x1="20" y1="4" x2="20" y2="12" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="20" y1="12" x2="11" y2="32" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="11" cy="33" r="4.4" fill="currentColor"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>市场温度钟摆</h1>
+        <p>多维度周度打分 · 灵感来自霍华德·马克斯《周期》与橡树资本市场温度表</p>
+      </div>
+    </div>
+    <div class="header-right">
+      <nav class="tabs" id="tabs" aria-label="主导航">
+        <button class="tab is-active" data-view="dashboard">仪表盘</button>
+        <button class="tab" data-view="entry">周度打分</button>
+        <button class="tab" data-view="data">数据与模型</button>
+      </nav>
+      <button class="icon-btn" id="btn-theme" title="切换深色 / 浅色" aria-label="切换主题">◐</button>
+    </div>
+  </div>
+</header>
+
+<main class="app-main">
+
+  <!-- ============ 视图一：仪表盘 ============ -->
+  <section id="view-dashboard" class="view is-active">
+
+    <div class="toolbar">
+      <div class="toolbar-left">
+        <label for="week-select">查看周</label>
+        <select id="week-select" aria-label="选择查看周"></select>
+        <span id="week-flag" class="chip chip-outline">最新一周</span>
+      </div>
+      <div class="toolbar-right">
+        <button class="btn ghost" id="btn-back-latest" hidden>回到最新一周</button>
+        <button class="chip chip-ok" id="data-fresh" type="button" hidden></button>
+        <span class="muted small" id="data-range"></span>
+      </div>
+    </div>
+
+    <!-- 钟摆舞台（深色沉浸式） -->
+    <div class="hero" id="hero">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="hero-top">
+        <span class="hero-kicker">MARKET TEMPERATURE · WEEKLY</span>
+        <span class="hero-week" id="hero-week"></span>
+      </div>
+      <div id="pendulum" class="pendulum"></div>
+      <div class="hero-readout">
+        <div class="readout-score"><span id="readout-score">5.00</span><small>/10</small></div>
+        <div class="readout-band">
+          <span class="chip" id="readout-band">中性</span>
+          <span class="readout-delta" id="readout-delta">—</span>
+        </div>
+        <div class="readout-swing">
+          <span class="muted small">摆幅</span>
+          <div class="swing-bar"><i id="swing-fill"></i><b id="swing-dot"></b></div>
+          <span class="small" id="swing-text">偏离中性 0.00</span>
+        </div>
+      </div>
+      <ul class="legend" id="gauge-legend"></ul>
+      <p class="hero-quote">“钟摆停留在中点的时间极短——它总是在恐惧与贪婪两个极端之间来回摆动。” —— 霍华德·马克斯《周期》</p>
+    </div>
+
+    <div class="grid">
+      <!-- 区间解读（钟摆下方） -->
+      <div class="card span12" id="card-insight">
+        <div class="card-head">
+          <h2>位置解读与风险提示</h2>
+          <span class="chip" id="insight-chip">中性</span>
+        </div>
+        <div class="insight-wrap">
+          <p class="insight-reading" id="insight-reading"></p>
+          <div class="insight-blocks">
+            <div class="insight-block warn">
+              <h3>⚠ 风险提示</h3>
+              <p id="insight-risk"></p>
+            </div>
+            <div class="insight-block stance">
+              <h3>◈ 姿态建议</h3>
+              <p id="insight-stance"></p>
+            </div>
+          </div>
+        </div>
+        <p class="week-comment" id="week-comment"></p>
+      </div>
+
+      <!-- 历史时间序列 -->
+      <div class="card span12" id="card-chart">
+        <div class="card-head">
+          <h2>历史温度时间序列 <span class="pill" id="chart-span"></span></h2>
+          <span class="muted small">点击图中任意位置可回看该周 · 底部柱状为相邻观测变化（<span class="up">红=升温</span> / <span class="down">绿=降温</span>，长周期自动聚合）</span>
+        </div>
+        <div id="history-chart"></div>
+      </div>
+
+      <!-- 三指标对照：市场温度 / 标普500 / 美联储基准利率 -->
+      <div class="card span12" id="card-compare">
+        <div class="card-head">
+          <h2>三十年三指标对照 <span class="pill" id="compare-span"></span></h2>
+          <div class="compare-tools">
+            <div class="seg" id="compare-mode" role="tablist" aria-label="对照图模式">
+              <button class="seg-btn is-active" data-mode="lanes">分层对比</button>
+              <button class="seg-btn" data-mode="overlay">叠加对比</button>
+            </div>
+            <span class="muted small">分层 = 三条线各占一层、互不遮挡；叠加 = 各自归一化看形态背离</span>
+          </div>
+        </div>
+
+        <div class="compare-legend">
+          <span class="lg-item"><i style="background:#e4572e"></i>市场温度 <b id="lg-temp">—</b> <em id="lg-temp-band"></em></span>
+          <span class="lg-item"><i style="background:#2f6fd0"></i>标普 500 <b id="lg-spx">—</b></span>
+          <span class="lg-item"><i style="background:#8a5cf6"></i>美联储基准利率 <b id="lg-fed">—</b></span>
+          <span class="lg-note muted small">虚线：互联网泡沫顶 · 信贷狂热顶 · 危机底 · 疫情底</span>
+        </div>
+
+        <div id="compare-chart"></div>
+
+        <p class="compare-foot muted small" id="compare-foot"></p>
+        <p class="muted small data-disclaimer">
+          标普 500 与联邦基金利率为<b>真实市场数据</b>（Yahoo Finance ^GSPC 月度收盘 / FRED FEDFUNDS 月度均值，
+          <span id="bench-range"></span>），按月插值对齐到周；市场温度为本项目的周度打分序列。三者同屏仅作对照，不构成投资建议。
+        </p>
+      </div>
+
+      <!-- 历史分位与统计 -->
+      <div class="card span5" id="card-stats">
+        <div class="card-head"><h2>历史分位与统计</h2></div>
+        <div class="percentile">
+          <div class="percentile-head">
+            <span class="muted small">当前温度处于历史 <b id="pct-value">—</b> 分位</span>
+            <span class="muted small" id="pct-explain"></span>
+          </div>
+          <div class="percentile-bar"><i id="pct-fill"></i><b id="pct-dot"></b></div>
+          <div class="percentile-scale"><span>0（最冷）</span><span>50</span><span>100（最热）</span></div>
+        </div>
+        <div class="stat-grid" id="stat-grid"></div>
+      </div>
+
+      <!-- 维度贡献 -->
+      <div class="card span7" id="card-contrib">
+        <div class="card-head">
+          <h2>各维度打分与贡献</h2>
+          <span class="muted small">分数 0（冷）~10（热）· 贡献 = 分数 × 权重</span>
+        </div>
+        <div class="contrib-table" id="contrib-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图二：周度打分 ============ -->
+  <section id="view-entry" class="view">
+    <div class="card">
+      <div class="card-head">
+        <h2>周度打分录入</h2>
+        <span class="muted small">拖动滑块打分 → 实时预览温度 → 保存（写入浏览器本地存储）</span>
+      </div>
+      <div id="scorecard"></div>
+    </div>
+  </section>
+
+  <!-- ============ 视图三：数据与模型 ============ -->
+  <section id="view-data" class="view">
+    <div class="grid">
+      <div class="card span12">
+        <div class="card-head">
+          <h2>数据管理 <span class="muted small" id="data-note"></span></h2>
+          <div class="data-actions">
+            <button class="btn ghost" id="btn-export-json">导出 JSON</button>
+            <button class="btn ghost" id="btn-export-csv">导出 CSV</button>
+            <button class="btn ghost" id="btn-import">导入 JSON / CSV</button>
+            <button class="btn ghost" id="btn-reset">恢复示例数据</button>
+            <input type="file" id="file-input" accept=".json,.csv,.txt" hidden>
+          </div>
+        </div>
+        <p class="muted small">
+          数据默认保存在浏览器 localStorage（键名 <code>mtp.weekly-records.v2</code>，带数据指纹：示例数据更新会自动刷新本地副本；
+          一旦你手动保存/导入过，本地数据会被标记为「已修改」并始终优先，不再被示例覆盖）。
+          导入支持本工具导出的 JSON，或表头为 <code>week,temperature,&lt;维度id&gt;...,comment</code> 的 CSV。
+        </p>
+        <div id="seed-hint" class="notice" hidden></div>
+        <div class="fresh-line" id="fresh-line"></div>
+        <div class="table-wrap">
+          <table class="data-table" id="data-table">
+            <thead>
+              <tr>
+                <th>周</th><th>温度</th><th>区间</th><th>周度变化</th>
+                <th class="col-comment">综述</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card span12">
+        <div class="card-head"><h2>评分模型说明</h2><span class="muted small">模型版本 <span id="model-version"></span></span></div>
+        <div class="model-note">
+          <p><b>温度公式：</b> T = Σ(维度分数 × 权重) ÷ 100，得到 0~10 的单一温度；5 分为中性，偏离中性的幅度即"钟摆摆幅"。
+             所有维度统一为「高分 = 更热」方向，因此加权后可直接解释为温度。</p>
+          <p><b>为什么这样做：</b>马克斯强调市场不是一个"点"而是一个"区间"，极端之后必然回归。
+             把估值、情绪、信贷、波动、发行、资金、热度、风险偏好八个维度分别打分，
+             可以避免单一指标失真，也能看清"到底是哪一阵风把钟摆吹到了这里"。</p>
+          <p class="data-disclaimer"><b>关于内置数据：</b>示例数据是「历史情景锚定的合成序列」——温度中枢按真实历史事件的时点与
+             极端程度校准（1998 LTCM、2000 互联网顶、2008 危机、2020 疫情、2021 一切泡沫等），
+             用于演示与教学，<b>不是真实历史指标值</b>。接入真实数据只需替换数据层，见 README。</p>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table model-table" id="model-table">
+            <thead><tr><th>维度</th><th>权重</th><th>打分问题</th><th>关键锚点</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="app-footer">
+  <p>本工具仅为研究辅助，内置数据为演示用的合成序列，不构成任何投资建议。市场有风险，决策请独立判断。</p>
+</footer>
+
+<div id="toast" class="toast" hidden></div>
+
+<!-- 依赖顺序：工具 → 模型 → 数据层 → 计算层 → UI 组件 → 应用编排 -->
+<script src="assets/js/core/utils.js"></script>
+<script src="assets/js/model/scoring-model.js"></script>
+<script src="assets/js/data/sample-data.js"></script>
+<script src="assets/js/data/benchmark-series.js"></script>
+<script src="assets/js/data/market-data-repository.js"></script>
+<script src="assets/js/core/scoring-engine.js"></script>
+<script src="assets/js/core/benchmark-service.js"></script>
+<script src="assets/js/ui/pendulum-gauge.js"></script>
+<script src="assets/js/ui/history-chart.js"></script>
+<script src="assets/js/ui/multi-series-chart.js"></script>
+<script src="assets/js/ui/scorecard.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>
