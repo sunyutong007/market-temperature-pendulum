@@ -2,18 +2,13 @@ name: 每周自动补录市场温度数据
 
 # 云端版的「自动补录模块」：抓真实行情 → 代理打分 → 写回仓库 → GitHub Pages 自动重新发布。
 # 与本地 automation 互不冲突：本地脚本写工作区文件，这里写仓库文件。
+# 只保留定时 + 手动两种触发：不挂 push 触发，避免改 workflow 或脚本时意外多跑一次数据更新。
 
 on:
   schedule:
     # 每周一 12:00 UTC = 北京时间 20:00（美股周一开盘前，正好补上上一完整周）
     - cron: '0 12 * * 1'
   workflow_dispatch:            # 也可在 Actions 页面手动点「Run workflow」立即更新
-  push:
-    branches: [main]
-    paths:
-      - 'tools/auto-update-records.js'
-      - 'tools/build-benchmark-series.js'
-      - '.github/workflows/weekly-update.yml'
 
 permissions:
   contents: write               # 允许 workflow 把补录结果 commit 回仓库
@@ -59,7 +54,7 @@ jobs:
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "数据已是最新，无改动。"
           else
-            git commit -m "chore(data): 自动补录周度温度与对照基准 ($(date -u +%Y-%m-%d))"
+            git commit -m "chore(data): 同步周度温度与真实行情快照 ($(date -u +%Y-%m-%d))"
             git push
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "已推送数据更新。"

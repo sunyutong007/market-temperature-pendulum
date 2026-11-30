@@ -388,7 +388,7 @@ repo.resetToSample()
 
 | 项 | 说明 |
 |---|---|
-| 触发 | 每周一 12:00 UTC（北京时间 20:00）自动；Actions 页可手动 `Run workflow`；脚本或 workflow 变更时也会触发 |
+| 触发 | 每周一 12:00 UTC（北京时间 20:00）自动；Actions 页可手动 `Run workflow`（刻意不挂 `push` 触发，避免改脚本时意外多跑一次） |
 | 流程 | checkout → Node 20 → `auto-update-records.js` → `build-benchmark-series.js --fetch` → 校验 → commit & push → 请求 Pages 重新构建 |
 | 权限 | `contents: write`（把补录结果写回仓库）、`pages: write`（显式触发重发） |
 | 手动运行 | 仓库 → **Actions → 每周自动补录市场温度数据 → Run workflow** |
